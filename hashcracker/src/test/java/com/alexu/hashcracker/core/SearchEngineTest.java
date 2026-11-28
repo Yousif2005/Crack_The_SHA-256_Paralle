@@ -1,6 +1,7 @@
 package com.alexu.hashcracker.core;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 
 import java.time.Duration;
@@ -9,6 +10,12 @@ import org.junit.jupiter.api.Test;
 
 class SearchEngineTest {
     private static final String CHARSET = "abcdefghijklmnopqrstuvwxyz0123456789";
+
+    // SHA-256 of a target that does not exist in the search space:
+    // a syntactically valid 64-hex-char hash, chosen so no candidate matches.
+    private static final String NON_EXISTENT_HASH =
+            "0000000000000000000000000000000000000000000000000000000000000000"
+                    .substring(0, 64);
 
     @Test
     void findsTheLowerBoundCandidate() {
@@ -36,15 +43,13 @@ class SearchEngineTest {
     @Test
     void exhaustionReturnsEmptyWithoutHanging() {
         assertTimeoutPreemptively(Duration.ofSeconds(90), () ->
-                assertEquals(Optional.empty(), search(
-                        "0000000000000000000000000000000000000000000000000000000000000000",
-                        4)));
+                assertEquals(Optional.empty(), search(NON_EXISTENT_HASH, 4)));
     }
 
     @Test
     void smallSearchSpaceExhaustsCleanly() {
         assertEquals(Optional.empty(), new SearchEngine(
-                "0000000000000000000000000000000000000000000000000000000000000000",
+                NON_EXISTENT_HASH,
                 "ab",
                 3,
                 4).search());
@@ -60,8 +65,9 @@ class SearchEngineTest {
 
     @Test
     void rejectsSearchSpacesThatOverflowLong() {
-        org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class,
-                () -> new SearchEngine("target", "abcdefghijklmnopqrstuvwxyz0123456789", 13, 1));
+        assertThrows(IllegalArgumentException.class,
+                () -> new SearchEngine(
+                        NON_EXISTENT_HASH, CHARSET, 13, 1));
     }
 
     private static Optional<String> search(String targetHash, int threadCount) {
