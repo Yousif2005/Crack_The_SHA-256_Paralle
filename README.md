@@ -40,7 +40,7 @@ https://download.oracle.com/java/27/latest/jdk-27_windows-x64_bin.exe
 
 # notes 
     - that character set [abcdefghijklmnopqrstuvwxyz0123456789] N = 36
-    - Number of possibilities = N^L-1  L is length of password  and -1 because we start from zero . 
+    - Number of possibilities = N^L; the final index is N^L - 1 because indexing starts at zero.
     - طريقة البحث كاتلي نولد حروف او ارقام نعملها هاش نقارن الهاش بالتارجت
     - هل احنا هنعمل ال list البنجبث عنمها ولا هندور ازاي وفين
 
@@ -106,10 +106,29 @@ for (long i = start; i < end; i++) {
 
 
 com.alexu.hashcracker/
-├── core/              ← المنطق المشترك (Hashing + Candidate generation)
-│   ├── HashUtils.java
-│   └── CandidateGenerator.java
-├── coordinator/        ← كل حاجة خاصة بالـ Coordinator (الأسبوع 2)
-│   └── CoordinatorMain.java
-└── worker/              ← كل حاجة خاصة بالـ Worker (الأسبوع 2)
-    └── WorkerMain.java
+├── core/              ← المنطق المحلي (Hashing + Candidate generation + Search)
+├── coordinator/       ← placeholder للأسبوع 2
+└── worker/            ← placeholder للأسبوع 2
+```
+
+## Week 1: local parallel engine
+
+The Maven project is in `hashcracker/` and targets Java 17. Week 1 implements
+candidate generation, SHA-256 hashing, and a single-machine parallel search
+engine in `com.alexu.hashcracker.core`. The `coordinator` and `worker`
+packages are placeholders for a future phase; no networking is included.
+
+Run tests and install the project from the repository root:
+
+```text
+cd hashcracker
+mvn clean install
+mvn test
+```
+
+Run the Medium-run timing comparison (one thread versus the available
+processors):
+
+```text
+mvn exec:java
+```
